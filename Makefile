@@ -1,0 +1,51 @@
+SHELL := /bin/bash
+
+pv := $(shell python -c 'import sys; print(f"python{sys.version_info.major}.{sys.version_info.minor}")')
+
+dir := $(shell pwd)
+dir_venv := $(dir)/venv
+dir_socketlib := $(dir)/socket_lib
+dir_priv_key := $(dir)/rsa_priv_key
+dir_pub_key := $(dir)/rsa_pub_key
+dir_trans_key := $(dir)/trans_key
+
+venv_pip := $(dir_venv)/bin/pip
+venv_py := $(dir_venv)/bin/python
+
+host_name := $(shell hostname)
+
+set_env:
+ifneq ($(wildcard $(dir_venv)),)
+	@echo Use the existing venv
+else
+	@echo Setting new venv
+	@python -m venv $(dir_venv)
+	@source ./venv/bin/activate
+	@$(venv_pip) install -r $(dir)/pip_req.txt
+	@echo $(dir_socketlib) > $(dir_venv)/lib/$(pv)/site-packages/venv.pth
+endif
+
+gen_filekey: set_env
+ifneq ($(wildcard $(dir_trans_key)),)
+	@echo Use existing trans key
+else
+	@echo gen trans key
+	@$(venv_py) $(dir_socketlib)/init.py gen_transkey_null
+endif
+
+gen_rsa: set_env
+ifneq ($(wildcard $(dir_priv_key)),)
+	@echo Use existing rsa priv key
+else
+	@echo gen rsa key pair
+	@$(venv_py) $(dir_socketlib)/init.py gen_rsa_null
+endif
+
+auth_server: set_env gen_rsa gen_filekey
+	@echo Init auth_server...
+	@$(venv_py) $(dir_socketlib)/init.py init_server_auth
+
+auth_client: set_env gen_rsa
+	@echo Init auth_client...
+	@$(venv_py) $(dir_socketlib)/init.py init_client_auth
+
