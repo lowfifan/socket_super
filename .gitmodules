@@ -1,0 +1,6 @@
+[submodule "rsa_pub_key"]
+	path = rsa_pub_key
+	url = ../rsa_pub_key
+[submodule "socket_lib"]
+	path = socket_lib
+	url = ../socket_lib
