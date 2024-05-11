@@ -2,3 +2,5 @@ rsa_priv_key/
 __*/
 venv/
 trans_key/
+.vscode
+service_script/

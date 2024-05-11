@@ -14,7 +14,13 @@ venv_py := $(dir_venv)/bin/python
 
 host_name := $(shell hostname)
 
-set_env:
+set_env: set_venv gen_service_script gen_transkey gen_rsa
+
+gen_service_script:
+	@echo Generating service script...
+	@$(venv_py) $(dir_socketlib)/init.py gen_script_null
+
+set_venv:
 ifneq ($(wildcard $(dir_venv)),)
 	@echo Use the existing venv
 else
@@ -25,7 +31,7 @@ else
 	@echo $(dir_socketlib) > $(dir_venv)/lib/$(pv)/site-packages/venv.pth
 endif
 
-gen_filekey: set_env
+gen_transkey: set_venv
 ifneq ($(wildcard $(dir_trans_key)),)
 	@echo Use existing trans key
 else
@@ -33,7 +39,7 @@ else
 	@$(venv_py) $(dir_socketlib)/init.py gen_transkey_null
 endif
 
-gen_rsa: set_env
+gen_rsa: set_venv
 ifneq ($(wildcard $(dir_priv_key)),)
 	@echo Use existing rsa priv key
 else
@@ -41,11 +47,15 @@ else
 	@$(venv_py) $(dir_socketlib)/init.py gen_rsa_null
 endif
 
-auth_server: set_env gen_rsa gen_filekey
+auth_server: set_venv gen_rsa gen_transkey gen_service_script
 	@echo Init auth_server...
 	@$(venv_py) $(dir_socketlib)/init.py init_server_auth
 
-auth_client: set_env gen_rsa
+auth_client: set_venv gen_rsa gen_service_script
 	@echo Init auth_client...
 	@$(venv_py) $(dir_socketlib)/init.py init_client_auth
+
+trans_client: set_venv gen_rsa gen_service_script
+	@echo Init trans_client...
+	@$(venv_py) $(dir_socketlib)/init.py init_client_trans
 
