@@ -4,3 +4,4 @@ venv/
 trans_key/
 .vscode
 service_script/
+temp/
