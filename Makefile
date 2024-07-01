@@ -51,25 +51,21 @@ endif
 
 gen_compressed_json:
 	@echo Generating log json...
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed_/mnt/usbshare/H_compressed/video
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed_/mnt/usbshare/H_compressed/log
 
 auth_server: set_venv gen_rsa gen_transkey gen_service_script
 	@echo Init auth_server...
 	@$(venv_py) $(dir_socketlib)/__init__.py init_server_auth
-
-# auth_client: set_venv gen_rsa gen_service_script
-# 	@echo Init auth_client...
-# 	@$(venv_py) $(dir_socketlib)/__init__.py init_client_auth
-
-trans_client: set_venv gen_rsa gen_service_script
-	@echo Init trans_client...
-	@$(venv_py) $(dir_socketlib)/__init__.py init_client_trans
 
 dash_server: set_venv
 	@$(venv_py) -m uvicorn socket_lib.server.dash_server:app --host 0.0.0.0 --port 3002
 
 video_server: set_venv gen_compressed_json
 	@$(venv_py) -m uvicorn socket_lib.server.video_server:app --host 0.0.0.0 --port 9999
+
+# auth_client: set_venv gen_rsa gen_service_script
+# 	@echo Init auth_client...
+# 	@$(venv_py) $(dir_socketlib)/__init__.py init_client_auth
 
 trans_client: set_venv gen_rsa gen_service_script
 	@echo Init trans_client...
