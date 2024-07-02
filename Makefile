@@ -9,6 +9,10 @@ dir_priv_key := $(dir)/rsa_priv_key
 dir_pub_key := $(dir)/rsa_pub_key
 dir_trans_key := $(dir)/trans_key
 
+log_dir := /mnt/usbshare/H_compressed/log
+video_orin_dir := /mnt/usbshare/H
+video_cvt_dir := /mnt/usbshare/H_compressed/video
+
 venv_pip := $(dir_venv)/bin/pip
 venv_py := $(dir_venv)/bin/python
 
@@ -38,7 +42,7 @@ ifneq ($(wildcard $(dir_trans_key)),)
 	@echo Use existing trans key
 else
 	@echo gen trans key
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_transkey_null
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_transkey null
 endif
 
 gen_rsa: set_venv
@@ -46,16 +50,16 @@ ifneq ($(wildcard $(dir_priv_key)),)
 	@echo Use existing rsa priv key
 else
 	@echo gen rsa key pair
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_rsa_null
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_rsa null
 endif
 
 gen_compressed_json:
 	@echo Generating log json...
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed_/mnt/usbshare/H_compressed/log
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(log_dir)
 
-auth_server: set_venv gen_rsa gen_transkey gen_service_script
+auth_server: set_venv gen_rsa gen_transkey gen_service script
 	@echo Init auth_server...
-	@$(venv_py) $(dir_socketlib)/__init__.py init_server_auth
+	@$(venv_py) $(dir_socketlib)/__init__.py init_server auth
 
 dash_server: set_venv
 	@$(venv_py) -m uvicorn socket_lib.server.dash_server:app --host 0.0.0.0 --port 3002
@@ -65,9 +69,9 @@ video_server: set_venv gen_compressed_json
 
 # auth_client: set_venv gen_rsa gen_service_script
 # 	@echo Init auth_client...
-# 	@$(venv_py) $(dir_socketlib)/__init__.py init_client_auth
+# 	@$(venv_py) $(dir_socketlib)/__init__.py init_client auth
 
 trans_client: set_venv gen_rsa gen_service_script
 	@echo Init trans_client...
-	@$(venv_py) $(dir_socketlib)/init.py init_client_trans
+	@$(venv_py) $(dir_socketlib)/init.py init_client trans
 
