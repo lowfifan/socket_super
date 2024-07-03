@@ -37,6 +37,8 @@ else
 	@echo $(dir_socketlib) > $(dir_venv)/lib/$(pv)/site-packages/venv.pth
 endif
 
+##########################
+# static method
 gen_transkey: set_venv
 ifneq ($(wildcard $(dir_trans_key)),)
 	@echo Use existing trans key
@@ -57,6 +59,21 @@ gen_compressed_json:
 	@echo Generating log json...
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(log_dir)
 
+search_all: set_venv
+	@echo Searching all files...
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir) hv
+
+remove_repeat: set_venv search_all gen_compressed_json
+	@echo Removing repeat files...
+	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(log_dir) hv
+
+run_host: set_venv set_venv search_all gen_compressed_json
+	@echo Run host
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 1 0 False
+
+##########################
+# server
+
 auth_server: set_venv gen_rsa gen_transkey gen_service script
 	@echo Init auth_server...
 	@$(venv_py) $(dir_socketlib)/__init__.py init_server auth
@@ -65,13 +82,15 @@ dash_server: set_venv
 	@$(venv_py) -m uvicorn socket_lib.server.dash_server:app --host 0.0.0.0 --port 3002
 
 video_server: set_venv gen_compressed_json
-	@$(venv_py) -m uvicorn socket_lib.server.video_server:app --host 0.0.0.0 --port 9999
+	@$(venv_py) $(dir_socketlib)/server/video_server.py $(video_cvt_dir) $(log_dir)
 
 # auth_client: set_venv gen_rsa gen_service_script
 # 	@echo Init auth_client...
 # 	@$(venv_py) $(dir_socketlib)/__init__.py init_client auth
 
+##########################
+# client
 trans_client: set_venv gen_rsa gen_service_script
 	@echo Init trans_client...
-	@$(venv_py) $(dir_socketlib)/init.py init_client trans
+	@$(venv_py) $(dir_socketlib)/__init__.py init_client trans
 
