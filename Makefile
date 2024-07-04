@@ -9,10 +9,13 @@ dir_priv_key := $(dir)/rsa_priv_key
 dir_pub_key := $(dir)/rsa_pub_key
 dir_trans_key := $(dir)/trans_key
 
-log_dir := /mnt/usbshare/H_compressed/log
-video_orin_dir := /mnt/usbshare/H
+mnt_usbshare := /mnt/usbshare
+home_usbshare := /home/ycheng/usbshare
+
+log_dir := H_compressed/log
+video_orin_dir := H
 video_orin_dir_local := /home/ycheng/Downloads/H
-video_cvt_dir := /mnt/usbshare/H_compressed/video
+video_cvt_dir := H_compressed/video
 
 venv_pip := $(dir_venv)/bin/pip
 venv_py := $(dir_venv)/bin/python
@@ -21,9 +24,10 @@ host_name := $(shell hostname)
 
 gen_service_script:
 	@echo Generating service script...
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_script_null
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_script_dash
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_script_hv
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_script null
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_script dash
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_script hv
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_script hv_high
 
 set_venv:
 ifneq ($(wildcard $(dir_venv)),)
@@ -56,7 +60,7 @@ endif
 
 gen_compressed_json:
 	@echo Generating log json...
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(log_dir)
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(mnt_usbshare)/$(log_dir)
 
 remove_time_file:
 	@echo Removing time files...
@@ -74,51 +78,35 @@ remove_repeat: set_venv remove_time_file search_all gen_compressed_json
 
 run_host: set_venv search_all gen_compressed_json
 	@echo Run host
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 0 4 False
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir) hv 0 4 False
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 ##########################
 # handle file in local
-=======
->>>>>>> b2c0d47 (host: add local converter)
-=======
-##########################
-# handle file in local
->>>>>>> 58a9bb5 (v1.4.0: add remove time spec, restruct hv host functions)
 search_all_local: set_venv
 	@echo Searching all files...
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir_local) hv
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 remove_repeat_local: set_venv remove_time_file search_all_local gen_compressed_json
 	@echo Removing repeat files...
-	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(log_dir) hv
+	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(mnt_usbshare)/$(log_dir) hv
 
 run_host_local: set_venv remove_time_file search_all_local gen_compressed_json
 	@echo Run host
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 2 4 False
-=======
-remove_repeat_local: set_venv search_all_local gen_compressed_json
-=======
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir) hv 0 4 False
+
+##########################
+# handle file in local
+search_all_local: set_venv
+	@echo Searching all files...
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir_local) hv
+
 remove_repeat_local: set_venv remove_time_file search_all_local gen_compressed_json
->>>>>>> 58a9bb5 (v1.4.0: add remove time spec, restruct hv host functions)
 	@echo Removing repeat files...
-	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(log_dir) hv
+	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(mnt_usbshare)/$(log_dir) hv
 
-run_host_local: set_venv remove_time_file search_all_local gen_compressed_json
+run_host_local: set_venv set_venv search_all_local gen_compressed_json
 	@echo Run host
-<<<<<<< HEAD
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 0 4 False
->>>>>>> b2c0d47 (host: add local converter)
-=======
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 2 4 False
->>>>>>> 58a9bb5 (v1.4.0: add remove time spec, restruct hv host functions)
-
-gen_convert_movie: set_venv
-	@echo Generating convert movie...
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_convert $(path) filenameend
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir) hv 1 4 False
 
 ##########################
 # server
@@ -127,10 +115,13 @@ auth_server: set_venv gen_rsa gen_transkey gen_service script
 	@$(venv_py) $(dir_socketlib)/__init__.py init_server auth
 
 dash_server: set_venv
-	@$(venv_py) -m uvicorn socket_lib.server.dash_server:app --host 0.0.0.0 --port 3002
+	@$(venv_py) -m uvicorn socket_lib.server.dash_server:app --host 127.0.0.1 --port 3002
 
 video_server: set_venv gen_compressed_json
-	@$(venv_py) $(dir_socketlib)/server/video_server.py $(video_cvt_dir) $(log_dir)
+	@$(venv_py) $(dir_socketlib)/server/video_server.py $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir)
+
+video_server_high: set_venv gen_compressed_json
+	@$(venv_py) $(dir_socketlib)/server/video_server.py $(home_usbshare)/$(video_cvt_dir) $(home_usbshare)/$(log_dir)
 
 # auth_client: set_venv gen_rsa gen_service_script
 # 	@echo Init auth_client...
