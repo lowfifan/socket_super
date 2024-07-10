@@ -77,14 +77,20 @@ run_host: set_venv search_all gen_compressed_json
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 0 4 False
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ##########################
 # handle file in local
 =======
 >>>>>>> b2c0d47 (host: add local converter)
+=======
+##########################
+# handle file in local
+>>>>>>> 58a9bb5 (v1.4.0: add remove time spec, restruct hv host functions)
 search_all_local: set_venv
 	@echo Searching all files...
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir_local) hv
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 remove_repeat_local: set_venv remove_time_file search_all_local gen_compressed_json
 	@echo Removing repeat files...
@@ -95,13 +101,20 @@ run_host_local: set_venv remove_time_file search_all_local gen_compressed_json
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 2 4 False
 =======
 remove_repeat_local: set_venv search_all_local gen_compressed_json
+=======
+remove_repeat_local: set_venv remove_time_file search_all_local gen_compressed_json
+>>>>>>> 58a9bb5 (v1.4.0: add remove time spec, restruct hv host functions)
 	@echo Removing repeat files...
 	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(log_dir) hv
 
-run_host_local: set_venv set_venv search_all_local gen_compressed_json
+run_host_local: set_venv remove_time_file search_all_local gen_compressed_json
 	@echo Run host
+<<<<<<< HEAD
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 0 4 False
 >>>>>>> b2c0d47 (host: add local converter)
+=======
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 2 4 False
+>>>>>>> 58a9bb5 (v1.4.0: add remove time spec, restruct hv host functions)
 
 ##########################
 # server
