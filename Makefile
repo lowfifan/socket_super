@@ -11,14 +11,13 @@ dir_trans_key := $(dir)/trans_key
 
 log_dir := /mnt/usbshare/H_compressed/log
 video_orin_dir := /mnt/usbshare/H
+video_orin_dir_local := /home/ycheng/Downloads/H
 video_cvt_dir := /mnt/usbshare/H_compressed/video
 
 venv_pip := $(dir_venv)/bin/pip
 venv_py := $(dir_venv)/bin/python
 
 host_name := $(shell hostname)
-
-set_env: set_venv gen_service_script gen_transkey gen_rsa
 
 gen_service_script:
 	@echo Generating service script...
@@ -59,21 +58,40 @@ gen_compressed_json:
 	@echo Generating log json...
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(log_dir)
 
+remove_time_file:
+	@echo Removing time files...
+	@$(venv_py) $(dir_socketlib)/__init__.py remove_time hv
+
+##########################
+# handle file in nas
 search_all: set_venv
 	@echo Searching all files...
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir) hv
 
-remove_repeat: set_venv search_all gen_compressed_json
+remove_repeat: set_venv remove_time_file search_all gen_compressed_json
 	@echo Removing repeat files...
 	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(log_dir) hv
 
-run_host: set_venv set_venv search_all gen_compressed_json
+run_host: set_venv search_all gen_compressed_json
 	@echo Run host
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 1 0 False
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 0 4 False
+
+##########################
+# handle file in local
+search_all_local: set_venv
+	@echo Searching all files...
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir_local) hv
+
+remove_repeat_local: set_venv remove_time_file search_all_local gen_compressed_json
+	@echo Removing repeat files...
+	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(log_dir) hv
+
+run_host_local: set_venv remove_time_file search_all_local gen_compressed_json
+	@echo Run host
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 2 4 False
 
 ##########################
 # server
-
 auth_server: set_venv gen_rsa gen_transkey gen_service script
 	@echo Init auth_server...
 	@$(venv_py) $(dir_socketlib)/__init__.py init_server auth
