@@ -116,6 +116,10 @@ run_host_local: set_venv remove_time_file search_all_local gen_compressed_json
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(video_cvt_dir) $(log_dir) hv 2 4 False
 >>>>>>> 58a9bb5 (v1.4.0: add remove time spec, restruct hv host functions)
 
+gen_convert_movie: set_venv
+	@echo Generating convert movie...
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_convert $(path) filenameend
+
 ##########################
 # server
 auth_server: set_venv gen_rsa gen_transkey gen_service script
