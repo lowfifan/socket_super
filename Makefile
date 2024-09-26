@@ -17,6 +17,10 @@ video_orin_dir := H
 video_orin_dir_local := /home/ycheng/Downloads/H
 video_cvt_dir := H_compressed/video
 
+movie_cvt_dir := movie/
+movie_raw_dir := movie/movie_raw/
+movie_log_dir := movie/log/
+
 venv_pip := $(dir_venv)/bin/pip
 venv_py := $(dir_venv)/bin/python
 
@@ -70,7 +74,7 @@ remove_time_file:
 # handle file in nas
 search_all: set_venv
 	@echo Searching all files...
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir) hv
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(mnt_usbshare)/$(video_orin_dir) hv
 
 remove_repeat: set_venv remove_time_file search_all gen_compressed_json
 	@echo Removing repeat files...
@@ -92,21 +96,29 @@ remove_repeat_local: set_venv remove_time_file search_all_local gen_compressed_j
 
 run_host_local: set_venv remove_time_file search_all_local gen_compressed_json
 	@echo Run host
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir) hv 0 4 False
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir) hv 2 4 False
 
 ##########################
-# handle file in local
-search_all_local: set_venv
+# handle movie
+remove_time_file_mv:
+	@echo Removing time files...
+	@$(venv_py) $(dir_socketlib)/__init__.py remove_time mv
+
+gen_compressed_json_mv:
+	@echo Generating log json...
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(mnt_usbshare)/$(movie_log_dir)
+
+search_all_mv: set_venv
 	@echo Searching all files...
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(video_orin_dir_local) hv
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_search $(mnt_usbshare)/$(movie_raw_dir) mv
 
-remove_repeat_local: set_venv remove_time_file search_all_local gen_compressed_json
+remove_repeat_mv: set_venv remove_time_file_mv search_all_mv gen_compressed_json_mv
 	@echo Removing repeat files...
-	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(mnt_usbshare)/$(log_dir) hv
+	@$(venv_py) $(dir_socketlib)/__init__.py remove_repeat $(mnt_usbshare)/$(movie_log_dir) mv
 
-run_host_local: set_venv set_venv search_all_local gen_compressed_json
-	@echo Run host
-	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir) hv 1 4 False
+run_host_mv: set_venv remove_time_file_mv search_all_mv gen_compressed_json_mv
+	@echo Generating convert movie...
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_video $(mnt_usbshare)/$(movie_cvt_dir) $(mnt_usbshare)/$(movie_log_dir) mv 2 4 False
 
 ##########################
 # server
