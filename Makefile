@@ -66,6 +66,10 @@ gen_compressed_json:
 	@echo Generating log json...
 	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(mnt_usbshare)/$(log_dir)
 
+gen_compressed_json_high:
+	@echo Generating log json...
+	@$(venv_py) $(dir_socketlib)/__init__.py gen_compressed $(home_usbshare)/$(log_dir)
+
 remove_time_file:
 	@echo Removing time files...
 	@$(venv_py) $(dir_socketlib)/__init__.py remove_time hv
@@ -127,12 +131,12 @@ auth_server: set_venv gen_rsa gen_transkey gen_service script
 	@$(venv_py) $(dir_socketlib)/__init__.py init_server auth
 
 dash_server: set_venv
-	@$(venv_py) -m uvicorn socket_lib.server.dash_server:app --host 127.0.0.1 --port 3002
+	@$(venv_py) -m uvicorn socket_lib.server.dash_server:app --host 127.0.0.1 --port 9998
 
 video_server: set_venv gen_compressed_json
 	@$(venv_py) $(dir_socketlib)/server/video_server.py $(mnt_usbshare)/$(video_cvt_dir) $(mnt_usbshare)/$(log_dir)
 
-video_server_high: set_venv gen_compressed_json
+video_server_high: set_venv gen_compressed_json_high
 	@$(venv_py) $(dir_socketlib)/server/video_server.py $(home_usbshare)/$(video_cvt_dir) $(home_usbshare)/$(log_dir)
 
 # auth_client: set_venv gen_rsa gen_service_script
